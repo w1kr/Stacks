@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <cmath>
+#include <cstddef>
 
 
 struct rectangle
@@ -12,22 +13,17 @@ struct rectangle
 };
 
 
-long double calc_flooded_cobbles(const std::vector<rectangle>& src)
+long double calculate_flooded_cobbles(const std::vector<rectangle>& src)
 {
-    std::vector<long double> dist;
-    long double sum = 0.0;
+    std::vector<long double> dist(src.size() + 1, 0.0);
 
-    dist.push_back(0.0);
-
-    for (std::size_t idx = 1; idx < src.size(); ++idx)
+    for (std::size_t idx = 0; idx < src.size(); ++idx)
     {
-        long double right = sum += src[idx].width;
-        dist.push_back(right);
-        sum += src[idx].width;
+        dist[idx + 1] = dist[idx] + src[idx].width;
     }
 
     std::stack<std::size_t> stack;
-    long double result = 0;
+    long double result = 0.0;
 
     for (std::size_t idx = 0; idx < src.size(); ++idx)
     {
@@ -38,11 +34,9 @@ long double calc_flooded_cobbles(const std::vector<rectangle>& src)
 
             if (!stack.empty())
             {
-                result += (std::min(htop, src[idx].height) - htop) * (dist[idx] - dist[stack.top()]);
+                result += (std::min(src[stack.top()].height, src[idx].height) - htop) * (dist[idx] - dist[stack.top() + 1]);
             }
         }
-
-        
 
         stack.push(idx);
     }
@@ -51,18 +45,64 @@ long double calc_flooded_cobbles(const std::vector<rectangle>& src)
 }
 
 
-// доделать этот + задача о контрабанде
+long double calculate_smuggling(const std::vector<rectangle>& src)
+{
+    std::vector<long double> dist(src.size() + 1, 0.0);
 
+    for (std::size_t idx = 0; idx < src.size(); ++idx)
+    {
+        dist[idx + 1] = dist[idx] + src[idx].width;
+    }
+
+    std::stack<std::ptrdiff_t> stack;
+    stack.push(-1);
+
+    long double M = 0.0;
+
+    for (std::size_t idx = 0; idx <= src.size(); ++idx)
+    {
+        long double current_height = idx == src.size() ? 0.0 : src[idx].height;
+
+        while (stack.top() != -1 && src[stack.top()].height > current_height)
+        {
+            long double h = src[stack.top()].height;
+            stack.pop();
+            std::size_t left = static_cast<std::size_t>(stack.top() + 1);
+            long double w = dist[idx] - dist[left];
+            M = std::max(M, h * w);
+        }
+
+        stack.push(static_cast<std::ptrdiff_t>(idx));
+    }
+
+    return M;
+}
+
+// доделать этот + задача о контрабанде
 
 int main(void)
 {
-    std::vector<rectangle> data = {
-        {2, 4},
-        {2, 3},
-        {2, 4}
+    std::vector<rectangle> src = {
+        {1.0L, 4.0L},
+        {2.0L, 1.0L},
+        {1.0L, 3.0L},
+        {3.0L, 1.0L},
+        {1.0L, 4.0L}
     };
 
-    long double res = calc_flooded_cobbles(data);
+    long double res = calculate_flooded_cobbles(src);
+    std::cout << res << '\n';
+
+
+    src = {
+        {1.0L, 6.0L},
+        {2.0L, 5.0L},
+        {1.0L, 4.0L},
+        {3.0L, 3.0L},
+        {1.0L, 2.0L}
+    };
+
+    res = calculate_smuggling(src);
     std::cout << res << '\n';
 
     return 0;
