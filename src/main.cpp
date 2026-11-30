@@ -1,109 +1,81 @@
 #include <iostream>
-#include <stack>
 #include <string>
 #include <vector>
-#include <cmath>
-#include <cstddef>
+#include <queue>
+#include <print>
 
 
-struct rectangle
+using vgraph = std::vector<std::vector<std::size_t>>;
+
+std::vector<std::size_t> naive_constract_code_prufer(vgraph src)
 {
-    long double width;
-    long double height;
-};
+    std::vector<std::size_t> res;
 
-
-long double calculate_flooded_cobbles(const std::vector<rectangle>& src)
-{
-    std::vector<long double> dist(src.size() + 1, 0.0);
-
-    for (std::size_t idx = 0; idx < src.size(); ++idx)
+    while (src.size() > 2)
     {
-        dist[idx + 1] = dist[idx] + src[idx].width;
-    }
-
-    std::stack<std::size_t> stack;
-    long double result = 0.0;
-
-    for (std::size_t idx = 0; idx < src.size(); ++idx)
-    {
-        while (!stack.empty() && src[stack.top()].height < src[idx].height)
+        for (std::size_t i = 0; i < src.size(); ++i)
         {
-            long double htop = src[stack.top()].height;
-            stack.pop();
+            // find_if
 
-            if (!stack.empty())
+            if (src[i].size() == 1)
             {
-                result += (std::min(src[stack.top()].height, src[idx].height) - htop) * (dist[idx] - dist[stack.top() + 1]);
+                std::size_t neigh = src[i][0];
+                res.push_back(neigh);
+
+                for (std::size_t j = 0; j < src[neigh].size(); ++j)
+                {
+                    if (src[neigh][j] == i)
+                    {
+                        std::swap(src[neigh][j], src[neigh][src[neigh].size() - 1]);
+                        src[neigh].pop_back();
+                    }
+                }
+
+                // find_if
+
+                src[i].pop_back();
+                std::swap(src[i], src[src.size() - 1]);
+                src.pop_back();
+
+                break;
             }
         }
-
-        stack.push(idx);
     }
 
-    return result;
+    return res;
 }
 
 
-long double calculate_smuggling(const std::vector<rectangle>& src)
+/* std::vector<std::size_t> modified_constract_code_prufer(vgraph src)
 {
-    std::vector<long double> dist(src.size() + 1, 0.0);
+    std::priority_queue<std::size_t> queue(std::greater<std::size_t>);
 
-    for (std::size_t idx = 0; idx < src.size(); ++idx)
-    {
-        dist[idx + 1] = dist[idx] + src[idx].width;
-    }
+    
 
-    std::stack<std::ptrdiff_t> stack;
-    stack.push(-1);
 
-    long double M = 0.0;
+} */
 
-    for (std::size_t idx = 0; idx <= src.size(); ++idx)
-    {
-        long double current_height = idx == src.size() ? 0.0 : src[idx].height;
-
-        while (stack.top() != -1 && src[stack.top()].height > current_height)
-        {
-            long double h = src[stack.top()].height;
-            stack.pop();
-            std::size_t left = static_cast<std::size_t>(stack.top() + 1);
-            long double w = dist[idx] - dist[left];
-            M = std::max(M, h * w);
-        }
-
-        stack.push(static_cast<std::ptrdiff_t>(idx));
-    }
-
-    return M;
-}
-
-// доделать этот + задача о контрабанде
 
 int main(void)
 {
-    std::vector<rectangle> src = {
-        {1.0L, 4.0L},
-        {2.0L, 1.0L},
-        {1.0L, 3.0L},
-        {3.0L, 1.0L},
-        {1.0L, 4.0L}
+    vgraph g = {
+        {3},
+        {2, 3, 4},
+        {1},
+        {0, 1},
+        {1}
     };
 
-    long double res = calculate_flooded_cobbles(src);
-    std::cout << res << '\n';
+    auto res = naive_constract_code_prufer(g);
 
+/*     for (auto el : res)
+    {
+        std::cout << el << ' ';
+    }
+    std::cout << '\n'; */
 
-    src = {
-        {1.0L, 6.0L},
-        {2.0L, 5.0L},
-        {1.0L, 4.0L},
-        {3.0L, 3.0L},
-        {1.0L, 2.0L}
-    };
+    std::println("{}", res);
 
-    res = calculate_smuggling(src);
-    std::cout << res << '\n';
 
     return 0;
 }
