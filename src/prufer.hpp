@@ -4,6 +4,10 @@
 #include <vector>
 #include <queue>
 
+#include <algorithm>
+#include <iterator>
+#include <stdexcept>
+
 using vgraph = std::vector<std::vector<std::size_t>>;
 
 std::vector<std::size_t> naive_constract_code_prufer(vgraph src)
@@ -45,10 +49,26 @@ template <typename Iter>
 std::vector<std::size_t> naive_constract_code_prufer_v2(Iter first, Iter last)
 {
     std::vector<std::size_t> res;
+    auto dist = std::distance(first, last);
 
-    while (first + 2 != last)
+    while (dist > 2)
     {
+        auto leaf = std::find_if(first, last, [](const auto& it) { return it.size() == 1; });
         
+        const auto leaf_id = std::distance(first, leaf);
+        const auto neigh_id = leaf->front();
+        const auto neigh = std::next(first, neigh_id);
+
+        res.push_back(neigh_id);
+        
+        auto edge = std::find_if(neigh->begin(), neigh->end(), [leaf_id](std::size_t v) 
+        {
+            return v == leaf_id;
+        });
+
+        neigh->erase(edge);
+        leaf->clear();
+        --dist;
     }
 
     return res;
