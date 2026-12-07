@@ -96,18 +96,8 @@ std::vector<std::size_t> optimized_constract_code_prufer(const vgraph& src)
 
     while (dist > 2)
     {
-        /* if (queue.empty())
-        {
-            throw std::invalid_argument("No leaves found");
-        } */
-
         const std::size_t leaf = queue.top();
         queue.pop();
-
-        /* if (degree[leaf] != 1)
-        {
-            continue;
-        } */
         
         std::size_t neigh = n;
 
@@ -220,6 +210,28 @@ vgraph generate_random_tree(std::size_t n)
         g[i].push_back(parent);
         g[parent].push_back(i);
     }
+
+    // random reset new numbers of vertex (std::shuffle)
+    std::shuffle(g.begin(), g.end(), gen);
+
+    return g;
+}
+
+
+vgraph generate_random_sun(std::size_t n)
+{
+    vgraph g(n);
+
+    std::random_device rd;
+    std::mt19937 gen(rd());
+
+    for (std::size_t i = 1; i < n; ++i)
+    {
+        g[0].push_back(i);
+        g[i].push_back(0);
+    }
+
+    std::shuffle(g.begin(), g.end(), gen);
 
     return g;
 }
