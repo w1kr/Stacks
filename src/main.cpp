@@ -14,6 +14,10 @@ int main(void)
     //         функция worker с параметрами (key, value) которая вызывается для каждого посещенного узла
     //         например worker может выводить всё дерево, или например соклько раз value встретилось в дереве
     //      4) конструкторы копирования и перемещения и операторы копирования и перемещения
+    // (dodelat')!!! - есть фото
+
+    // реализовать рандомизированное дерево поиска (insert_rand, insert_into_root, erase_rand)
+    // поле data = размер поддерева!!! (чтобы не заводить еще одно поле size)
 
     BinarySearchTree<int, std::string> bst;
 
@@ -27,25 +31,8 @@ int main(void)
     bst.insert(55, "H");
     bst.insert(65, "I");
 
-    if (auto value = bst.find(50))
-    {
-        std::println("bst.find(50):\t{}", *value);
-    }
+    bst.erase_v2(40);
 
-    if (auto next = bst.find_next(50))
-    {
-        std::println("Find next(50):\t{}", next->key);
-    }
-
-    if (auto prev = bst.find_prev(50))
-    //    std::cout << prev->key << '\n';
-    {
-        std::println("find prev(50):\t{}", prev->key);
-    }
-
-    bst.erase(50);
-
-    // std::cout << "Size: " << bst.size() << '\n';
     std::println("Size:\t{}", bst.size());
 
     return 0;

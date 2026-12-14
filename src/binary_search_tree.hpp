@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstddef>
+#include <stack>
+#include <vector>
 
 // дерево без ссылки на родителя
 // без рекурсии!!!
@@ -19,9 +21,6 @@ private:
     } *root = nullptr;
 
     std::size_t count = 0;
-
-    // constructors
-    // ...
 
     void clear() noexcept
     {
@@ -43,18 +42,6 @@ private:
         }
 
         count = 0;
-    }
-
-    Node** find_node(const Key& key)
-    {
-        Node** p = (Node**)&root;
-
-        while (*p && (*p)->key != key)
-        {
-            p = (*p)->key < key ? &((*p)->right) : &((*p)->left);
-        }
-
-        return p;
     }
 
     Node** find_node(const Key& key) const
@@ -110,19 +97,19 @@ public:
 
     const Node* find_next(const Key& key) const
     {
-        const Node* p = root;
+        const Node* pos = root;
         const Node* res = nullptr;
 
-        while (p)
+        while (pos)
         {
-            if (key < p->key)
+            if (key < pos->key)
             {
-                res = p;
-                p = p->left;
+                res = pos;
+                pos = pos->left;
             }
             else
             {
-                p = p->right;
+                pos = pos->right;
             }
         }
 
@@ -131,19 +118,19 @@ public:
 
     const Node* find_prev(const Key& key) const
     {
-        const Node* p = root;
+        const Node* pos = root;
         const Node* res = nullptr;
 
-        while (p)
+        while (pos)
         {
-            if (p->key < key)
+            if (pos->key < key)
             {
-                res = p;
-                p = p->right;
+                res = pos;
+                pos = pos->right;
             }
             else
             {
-                p = p->left;
+                pos = pos->left;
             }
         }
 
@@ -160,8 +147,15 @@ public:
         }
 
         Node* cand = *pos;
-        // Нет детей или только один ребёнок
-        if (!(cand->left) || !(cand->right))
+
+        // Нет детей
+        if (!(cand->left) && !(cand->right))
+        {
+            delete cand;
+        }
+
+        // Только один ребёнок
+        if (cand->left || cand->right)
         {
             *pos = cand->left ? cand->left : cand->right;
             delete cand;
@@ -177,7 +171,7 @@ public:
             }
 
             Node* success = *next;
-            *next = success->right;
+            *next = success->right; 
 
             success->left = cand->left;
             success->right = cand->right;
@@ -188,6 +182,63 @@ public:
 
         --count;
     }
+
+    void erase_v2(const Key& key)
+    {
+        Node** pos = find_node(key);
+
+        if (!(*pos))
+        {
+            return;
+        }
+
+        Node** to_delete = pos;
+
+        if ((*pos)->left || (*pos)->right)
+        {
+            to_delete = &((*to_delete)->right);
+
+            while (!((*to_delete)->left))
+            {
+                to_delete = &((*to_delete)->left);
+            }
+
+            (*pos)->key = std::move((*to_delete)->key);
+            (*pos)->data = std::move((*to_delete)->data);
+        }
+
+        Node* z = *to_delete;
+        *to_delete = z->left ? z->left : z->right;
+        delete z;
+        --count;
+    }
+
+    // std::string print_tree() <- code from height()
+    std::string print_tree()
+    {
+        if (count == 0)
+        {
+            return "";
+        }
+
+        std::string result;
+        std::stack<std::pair<Node*, std::size_t>> stack;
+        stack.push({root, 0});
+
+        // while ()
+
+
+
+
+        return result;
+    }
+
+    std::size_t height()
+    {
+
+    }
+
+    // std::size_t find_constant_C*logn
 
     std::size_t size() const noexcept
     {
